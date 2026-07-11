@@ -39,7 +39,7 @@ Three sources, each mapped through one normalized per-trade table so MC/ML code 
 
 | Source | Role | Notes |
 |---|---|---|
-| TradingView "List of Trades" CSV (real FYP 72) | **Monte Carlo** input (headline) | The authentic track record. Alex exports it from the Strategy Tester. |
+| TradingView "List of Trades" CSV (real FYP 72) | **Monte Carlo** input (headline) | **Already committed** at `github.com/aleks-drozy/fyp-trading-strategy` → `backtests/NQ1_optimised.csv`. 72 trades; cumulative P&L reconciles to $28,400. No manual export needed. |
 | Python backtest engine per-trade dump (larger N) | **ML take/skip** training set | Enough rows to train + honestly cross-validate. Uses yfinance data — approximates, does not reproduce, the FYP. |
 | FYP aggregate stats (PF 1.703 / WR 56.94%) | **Validation target** | A correct bootstrap of the 72 must recover these. |
 
@@ -57,6 +57,14 @@ A pydantic-validated table. Columns:
 **Adapters** normalize each source to this schema: `from_tradingview_csv()`, `from_engine_dump()`,
 `from_fixture()`. The loader validates types, enforces MC-required columns, and fails loudly on malformed
 input. Minimum viable MC input = an ordered sequence of `pnl` (or `pnl_r`).
+
+**TradingView export format (the real FYP file):** two rows per trade — an `Entry ...` row and an
+`Exit ...` row sharing one `Trade #`, with `Net P&L USD` repeated on both. `from_tradingview_csv()` pairs
+rows by `Trade #`: entry time/price from the Entry row, exit time/price from the Exit row, `Net P&L USD`
+taken once. Column mapping: `Net P&L USD`→`pnl`, `Type`→`direction` (long/short), `Favorable excursion
+USD`→`mfe`, `Adverse excursion USD`→`mae`, `Signal`→setup label, `Date and time`→entry/exit times.
+Note: no per-trade risk/stop is exported, so `pnl_r` is unavailable for this file — MC uses `pnl` (USD),
+and a fixed-fractional risk model supplies the sizing assumption for probability-of-ruin.
 
 ## Monte Carlo Module (`mc/`) — on the real 72 trades
 
@@ -123,20 +131,21 @@ jupyter. Reproducibility: fixed random seeds, pinned `requirements.txt`, `run.py
 
 ## Build Order (unblocked on the real export)
 
-1. Schema + metrics + a committed **synthetic fixture** that reproduces the FYP aggregates (72 trades,
-   ~56.94% WR, ~1.703 PF) — clearly labeled a dev fixture, never presented as the real result.
-2. Full Monte Carlo, tested against the fixture.
-3. Swap in the real TradingView CSV once Alex exports it (exact export steps + column mapping provided).
-4. ML module on the engine per-trade dump.
-5. Notebooks, charts, WRITEUP.md. Final writeup/charts use the **real** data only.
+1. Schema + metrics + adapters. **Commit the real `NQ1_optimised.csv` into `data/`** (small, already
+   public, makes the study reproducible). A tiny synthetic fixture stays for deterministic unit tests only.
+2. Full Monte Carlo on the **real 72 trades**, validated against the aggregates (PF 1.703, WR 56.94%,
+   cumulative $28,400).
+3. ML module on the engine per-trade dump.
+4. Notebooks, charts, WRITEUP.md — all sourced from the real data.
 
 ## Risks / Open Items
 
-- **Real per-trade export (blocker for the headline):** requires Alex to export the TradingView "List of
-  Trades" CSV. Until then, MC runs on the fixture. Mitigation: schema-driven design makes the swap trivial.
+- **Real per-trade data: RESOLVED.** The 72-trade TradingView export is committed at
+  `fyp-trading-strategy/backtests/NQ1_optimised.csv` (cumulative P&L reconciles to $28,400). The MC
+  headline runs on real data from step 1; no manual export needed.
 - **Engine per-trade dump does not exist yet:** the committed engine emits aggregates only; it must be
   re-run/modified to dump per-trade records. Scope this in the plan, or defer ML behind MC.
 - **Small N=72:** limits MC precision (wide CIs) — reported as a finding. ML is deliberately kept off the
   72 for this reason.
-- **Fixture honesty:** the synthetic fixture is dev/test scaffolding only and is labeled as such
-  everywhere; no chart or claim in the writeup may be sourced from it.
+- **Fixture role:** the synthetic fixture is now dev/test scaffolding only (deterministic unit tests);
+  every chart and claim in the writeup is sourced from the real data.
