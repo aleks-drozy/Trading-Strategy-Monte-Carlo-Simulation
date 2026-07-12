@@ -1,0 +1,93 @@
+{
+  "n_trades": 72,
+  "n_sims": 10000,
+  "seed": 0,
+  "observed": {
+    "total_pnl": 28400.0,
+    "profit_factor": 1.7032313977962115,
+    "max_drawdown": 8740.0,
+    "win_rate": 0.5694444444444444
+  },
+  "bootstrap": {
+    "total_pnl": {
+      "mean": 28657.9705,
+      "p5": 5560.0,
+      "p50": 28677.5,
+      "p95": 51540.25
+    },
+    "profit_factor": {
+      "mean": 1.7814383094831523,
+      "p5": 1.1123087190684975,
+      "p50": 1.7135627225838144,
+      "p95": 2.665019412039593
+    },
+    "max_drawdown": {
+      "mean": 8226.8065,
+      "p5": 4270.0,
+      "p50": 7555.0,
+      "p95": 14355.249999999996
+    },
+    "win_rate": {
+      "mean": 0.5706152777777778,
+      "p5": 0.4722222222222222,
+      "p50": 0.5694444444444444,
+      "p95": 0.6666666666666666
+    }
+  },
+  "break_even": {
+    "p_profit_factor_le_1": 0.0197,
+    "p_total_pnl_le_0": 0.0197
+  },
+  "reshuffle": {
+    "max_drawdown": {
+      "mean": 7990.469,
+      "p5": 5065.0,
+      "p50": 7570.0,
+      "p95": 12255.0
+    },
+    "longest_losing_streak": {
+      "mean": 4.5623,
+      "p5": 3.0,
+      "p50": 4.0,
+      "p95": 7.0
+    }
+  },
+  "ruin_sweep": [
+    {
+      "start_capital": 25000.0,
+      "threshold_pct": 0.1,
+      "breach_probability": 0.9998
+    },
+    {
+      "start_capital": 25000.0,
+      "threshold_pct": 0.2,
+      "breach_probability": 0.8778
+    },
+    {
+      "start_capital": 50000.0,
+      "threshold_pct": 0.1,
+      "breach_probability": 0.8778
+    },
+    {
+      "start_capital": 50000.0,
+      "threshold_pct": 0.2,
+      "breach_probability": 0.2357
+    },
+    {
+      "start_capital": 100000.0,
+      "threshold_pct": 0.1,
+      "breach_probability": 0.2357
+    },
+    {
+      "start_capital": 100000.0,
+      "threshold_pct": 0.2,
+      "breach_probability": 0.0062
+    }
+  ],
+  "position_basis": {
+    "contracts": 1,
+    "instrument": "NQ futures",
+    "approx_notional_usd": 430000,
+    "note": "per-trade P&L is fixed-$ for 1 contract; breach probability is conditional on account size and this sizing (a $100k account against ~$430k notional is heavily leveraged)."
+  }
+}
