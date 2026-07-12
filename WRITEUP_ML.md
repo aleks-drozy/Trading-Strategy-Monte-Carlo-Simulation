@@ -63,13 +63,17 @@ Accuracy below the majority-class rate and AUC below 0.5 is the signature of a m
 **no** predictive skill on this problem. Reporting accuracy against 50% would have flattered
 it; against the honest 0.539 anchor it fails.
 
-**Per-fold behaviour matters — it distinguishes "skipped everything" from "took losers."**
-The logistic model took **14, 4, 10, 3, 6** of 27 trades across the five folds. It took *some*
-trades in every fold, so its weak filtered result below is a case of **taking losers**, not of
-skipping everything. (Contrast the secondary gradient-boosted tree, which took **9, 10, 1, 0, 4**
+**Per-fold behaviour matters — it distinguishes "skipped everything" from "took a similar mix,
+just with worse edge."** The logistic model took **14, 4, 10, 3, 6** of 27 trades across the
+five folds. It took *some* trades in every fold, so its weak filtered result below is not a
+case of skipping everything — but it is also not a case of picking a visibly worse win rate:
+the filtered win rate (**48.6%**) is essentially the same as take-all's (**48.1%**) on the same
+out-of-sample pool. The damage shows up in **profit factor** (**1.29** filtered vs **1.39**
+take-all), not in win rate — the filter kept a similar hit rate on trades with worse payoff
+skew. (Contrast the secondary shallow decision tree (max_depth=3), which took **9, 10, 1, 0, 4**
 — one fold where it **skipped everything** (n_taken = 0) — and over the trades it *did* take
-posted a profit factor of **0.77** on 24 trades, i.e. it actively selected losers. Both failure
-modes are visible in `per_fold`, and neither is skill.)
+posted a profit factor of **0.77** on 24 trades with a win rate of just **25%**, i.e. it
+actively selected losers. Both failure modes are visible in `per_fold`, and neither is skill.)
 
 ---
 
