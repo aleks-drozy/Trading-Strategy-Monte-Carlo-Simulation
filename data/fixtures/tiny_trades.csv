@@ -1,0 +1,7 @@
+Trade #,Type,Date and time,Signal,Price USD,Position size (qty),Position size (value),Net P&L USD,Net P&L %,Favorable excursion USD,Favorable excursion %,Adverse excursion USD,Adverse excursion %,Cumulative P&L USD,Cumulative P&L %
+1,Exit long,2025-01-02 10:00,Long Exit,100.5,1,100,50,0.5,60,0.6,-10,-0.1,50,0.5
+1,Entry long,2025-01-02 09:00,Long,100.0,1,100,50,0.5,60,0.6,-10,-0.1,50,0.5
+2,Exit short,2025-01-03 10:00,Short Exit,99.0,1,100,-20,-0.2,5,0.05,-25,-0.25,30,0.3
+2,Entry short,2025-01-03 09:00,Short,98.8,1,100,-20,-0.2,5,0.05,-25,-0.25,30,0.3
+3,Exit long,2025-01-04 10:00,Long Exit,110.0,1,100,100,1.0,120,1.2,-5,-0.05,130,1.3
+3,Entry long,2025-01-04 09:00,Long,109.0,1,100,100,1.0,120,1.2,-5,-0.05,130,1.3
