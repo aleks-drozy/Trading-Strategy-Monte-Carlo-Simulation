@@ -12,9 +12,7 @@ def bootstrap(pnls: Sequence[float], n_sims: int = 10000,
     rng = np.random.default_rng(seed)
     out = {k: np.empty(n_sims) for k in ("total_pnl", "profit_factor", "max_drawdown", "win_rate")}
     for i in range(n_sims):
-        # mc.metrics functions expect a plain Sequence[float]; win_rate's `if not pnls`
-        # empty-check raises on a numpy array's ambiguous truth value, so convert here.
-        sample = rng.choice(arr, size=h, replace=True).tolist()
+        sample = rng.choice(arr, size=h, replace=True)
         out["total_pnl"][i] = total_pnl(sample)
         out["profit_factor"][i] = profit_factor(sample)
         out["max_drawdown"][i] = max_drawdown(sample)
