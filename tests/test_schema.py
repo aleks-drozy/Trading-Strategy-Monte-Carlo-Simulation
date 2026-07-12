@@ -1,6 +1,8 @@
 import math
+from datetime import datetime
 import pytest
-from data.schema import from_tradingview_csv, pnls
+from pydantic import ValidationError
+from data.schema import Trade, from_tradingview_csv, pnls
 from mc.metrics import win_rate, profit_factor, total_pnl
 
 def test_fixture_pairs_three_trades():
@@ -43,3 +45,10 @@ def test_unpaired_trade_raises_clear_error(tmp_path):
     bad.write_text(header + "1,Entry long,2025-01-01 09:00,Long,100,1,100,50,0.5,60,0.6,-10,-0.1,50,0.5\n")
     with pytest.raises(ValueError, match="unpaired"):
         from_tradingview_csv(str(bad))
+
+
+def test_exit_before_entry_is_rejected():
+    with pytest.raises(ValidationError):
+        Trade(trade_id=1, entry_time=datetime(2025, 1, 2, 10, 0),
+              exit_time=datetime(2025, 1, 2, 9, 0), direction="long",
+              entry_price=100.0, exit_price=101.0, pnl=1.0)
