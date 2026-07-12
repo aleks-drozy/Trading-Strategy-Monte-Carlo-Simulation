@@ -24,13 +24,13 @@ def test_walk_forward_keys_and_same_universe_control_pool():
     assert out["filtered"]["n"] <= out["take_all"]["n"]
     assert len(out["per_fold"]) == 5
 
-def test_walk_forward_asserts_on_unordered_times():
+def test_walk_forward_rejects_unordered_times():
     rng = np.random.default_rng(0)
     X = pd.DataFrame(rng.normal(size=(40, 3)))
     y = pd.Series(rng.integers(0, 2, size=40))
     pnl = pd.Series(np.where(y == 1, 10.0, -8.0))
     bad = pd.Series(pd.bdate_range("2023-01-01", periods=40)[::-1])   # DESCENDING
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         walk_forward(X, y, bad, pnl, lambda: make_model(0), n_splits=4)
 
 def test_regime_split_shapes():

@@ -28,7 +28,8 @@ def walk_forward(X, y, entry_times, pnl, model_factory, n_splits=5, threshold=0.
     for tr, te in TimeSeriesSplit(n_splits=n_splits).split(Xa):
         # strict '<' is the causality invariant; entry timestamps are distinct at minute resolution
         # for a one-trade-per-session strategy, so no legitimate boundary tie occurs.
-        assert times.iloc[tr].max() < times.iloc[te].min(), "walk-forward: train must precede test"
+        if not (times.iloc[tr].max() < times.iloc[te].min()):
+            raise ValueError("walk-forward leakage: train dates must strictly precede test dates")
         model = model_factory().fit(Xa[tr], ya[tr])
         prob = model.predict_proba(Xa[te])[:, 1]
         pred = (prob >= 0.5).astype(int)
@@ -83,6 +84,8 @@ def regime_split(X, y, period, pnl, model_factory, threshold=0.5) -> dict:
 
 def _band(a: np.ndarray) -> dict:
     finite = a[np.isfinite(a)]
+    if finite.size == 0:
+        return {"mean": float("nan"), "p5": float("nan"), "p50": float("nan"), "p95": float("nan")}
     return {"mean": float(finite.mean()), "p5": float(np.percentile(finite, 5)),
             "p50": float(np.percentile(finite, 50)), "p95": float(np.percentile(finite, 95))}
 
