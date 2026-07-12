@@ -1,4 +1,5 @@
 import math
+import numpy as np
 from mc.metrics import (
     equity_curve, total_pnl, win_rate, profit_factor,
     max_drawdown, longest_losing_streak,
@@ -14,6 +15,10 @@ def test_total_pnl():
 
 def test_win_rate():
     assert win_rate(PNLS) == 2 / 5  # 100 and 200 are wins
+
+def test_win_rate_accepts_numpy_array():
+    arr = np.array([100.0, -50.0, -50.0, 200.0, -25.0])
+    assert win_rate(arr) == 2 / 5
 
 def test_profit_factor():
     # gross profit 300, gross loss 125 -> 2.4
