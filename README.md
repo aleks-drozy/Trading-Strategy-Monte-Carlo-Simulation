@@ -1,5 +1,7 @@
 # Trading Strategy Monte Carlo Simulation
 
+**How it was built:** Designed and directed by Aleksandrs Drozdovs, built with Claude Code. Tests decide when it is done.
+
 Monte Carlo stress-test of a real, optimised NQ-futures trading strategy. Starting from a backtest export of **72 closed trades** (`data/NQ1_optimised.csv`), it uses bootstrap resampling, order reshuffling, and a drawdown-breach sweep (10,000 seeded simulations each) to separate *edge* from *sampling luck* and to state honestly how much confidence 72 trades actually earns. The project's goal is methodological honesty, not a flattering number.
 
 ## Headline finding
